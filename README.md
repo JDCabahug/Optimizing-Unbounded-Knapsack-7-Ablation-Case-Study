@@ -1,6 +1,6 @@
 # Unbounded Knapsack for Sari-Sari Restocking: code
 
-Python 3.8+ (standard library only). Linux or macOS, because the RAM cap uses the `resource` module.
+Python 3.8+ (standard library only). The 500 MB cap uses `resource` on Linux and macOS, and a Windows job object on Windows.
 
 | File | What it does |
 | --- | --- |
