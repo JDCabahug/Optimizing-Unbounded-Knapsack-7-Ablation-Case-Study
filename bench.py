@@ -147,7 +147,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--items", type=int, nargs="+", default=[30], help="item counts n")
     ap.add_argument("--budgets", type=int, nargs="+", default=[2000, 5000, 100000], help="budgets W in pesos")
-    ap.add_argument("--variants", type=int, nargs="+", default=[2, 3, 4, 5, 6, 7])
+    ap.add_argument("--variants", type=int, nargs="+", default=[2, 3, 4, 5, 6, 7, 8])
     ap.add_argument("--repeats", type=int, default=3, help="timing runs to average")
     ap.add_argument("--cap-mb", type=int, default=500, help="RAM cap per run (RLIMIT_AS)")
     ap.add_argument("--timeout", type=int, default=300, help="seconds per run")

@@ -10,7 +10,7 @@ import unittest
 
 import core
 
-EXACT = [2, 3, 4, 5, 7]          # variant numbers that must match the optimum
+EXACT = [2, 3, 4, 5, 7, 8]       # variant numbers that must match the optimum
 
 
 def valid_list(W, costs, profits, res):
@@ -88,7 +88,7 @@ class AgainstBaseline(unittest.TestCase):
             costs, profits = random_instance(rng, max_n, max_cost, 60, step)
             W = rng.randint(1, max_W)
             ref = core.dp_2d(W, costs, profits).profit
-            for num in [3, 4, 5, 7]:
+            for num in [3, 4, 5, 7, 8]:
                 res = core.VARIANTS[num][1](W, costs, profits)
                 self.assertEqual(res.profit, ref, (num, W, costs, profits))
                 self.assertTrue(valid_list(W, costs, profits, res))

@@ -1,10 +1,10 @@
 # Unbounded Knapsack for Sari-Sari Restocking: code
 
-Python 3.8+ (standard library only). Linux or macOS, because the RAM cap uses the `resource` module.
+Python 3.8+ (standard library only). The 500 MB cap uses `resource` on Linux and macOS, and a Windows job object on Windows.
 
 | File | What it does |
 | --- | --- |
-| `core.py` | The 7 variants from slide 12, plus shared helpers (pruning, ratio, threshold T) |
+| `core.py` | The 8 variants (7 from slide 12, plus the hashmap variant), plus shared helpers (pruning, ratio, threshold T) |
 | `data.py` | Loads your price CSV, or makes seeded synthetic items for testing |
 | `tests.py` | Correctness tests against brute force and the 2D DP |
 | `bench.py` | Runs the ablation study and writes `results.csv` |
@@ -30,6 +30,7 @@ Time (`time.perf_counter`) and peak memory (`tracemalloc`) are measured in separ
 5. Pruning + GCD scaling + 1D DP
 6. Pure greedy (not always exact)
 7. All combined: pruning, GCD, greedy, 1D DP, typed arrays (`array('q')`)
+8. All combined with hashmaps: same as 7, but the DP and choice tables are Python dicts
 
 ## Before reporting results
 

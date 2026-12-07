@@ -168,12 +168,27 @@ def dp_2d_greedy(W, costs, profits):
 # Variants 3, 5, 7: 1D DP pipeline with switchable layers
 # ---------------------------------------------------------------------------
 
-def _dp_1d(Wp, w, v, typed):
+def _dp_1d(Wp, w, v, store):
     """One-row DP. dp[j] = best profit with at most j pesos.
     choice[j] = item that last improved dp[j] (-1 = none), used to rebuild the list.
-    typed=True stores both arrays as raw C integers instead of Python objects.
+
+    store = "list"  : plain Python lists (variants 3 and 5)
+            "typed" : array('q') / array('i'), raw C integers (variant 7)
+            "dict"  : hashmaps keyed by budget; a missing key means 0 profit / no choice
+                      (variant 8)
     """
-    if typed:
+    if store == "dict":
+        dp, choice = {}, {}
+        get = dp.get
+        for i in range(len(w)):
+            wi, vi = w[i], v[i]
+            for j in range(wi, Wp + 1):
+                c = get(j - wi, 0) + vi
+                if c > get(j, 0):
+                    dp[j] = c
+                    choice[j] = i
+        return dp, choice
+    if store == "typed":
         dp = array("q", bytes(8 * (Wp + 1)))
         choice = array("i", [-1]) * (Wp + 1)
     else:
@@ -189,7 +204,7 @@ def _dp_1d(Wp, w, v, typed):
     return dp, choice
 
 
-def solve_1d(W, costs, profits, *, prune=False, scale=False, greedy=False, typed=False):
+def solve_1d(W, costs, profits, *, prune=False, scale=False, greedy=False, store="list"):
     validate(W, costs, profits)
     idx = prune_dominated(costs, profits) if prune else list(range(len(costs)))
     w = [costs[i] for i in idx]
@@ -207,20 +222,27 @@ def solve_1d(W, costs, profits, *, prune=False, scale=False, greedy=False, typed
             k = (Ws - T) // w[b]
             Wp = Ws - k * w[b]
 
-    dp, choice = _dp_1d(Wp, w, v, typed)
+    dp, choice = _dp_1d(Wp, w, v, store)
+    if store == "dict":                      # hashmaps: a missing key means "nothing"
+        best_at = lambda j: dp.get(j, 0)
+        pick_at = lambda j: choice.get(j, -1)
+    else:
+        best_at = lambda j: dp[j]
+        pick_at = lambda j: choice[j]
 
     x = [0] * len(w)
     if greedy:
         x[b] += k
     j = Wp
-    while j > 0 and choice[j] != -1:
-        x[choice[j]] += 1
-        j -= w[choice[j]]
+    while j > 0 and pick_at(j) != -1:
+        item = pick_at(j)
+        x[item] += 1
+        j -= w[item]
 
     counts = [0] * len(costs)
     for pos, original in enumerate(idx):
         counts[original] = x[pos]
-    profit = (k * v[b] if greedy else 0) + dp[Wp]
+    profit = (k * v[b] if greedy else 0) + best_at(Wp)
     return Result(int(profit), counts, len(w) * (Wp + 1))
 
 
@@ -236,7 +258,12 @@ def prune_gcd_1d(W, costs, profits):
 
 def combined(W, costs, profits):
     """Variant 7: all five layers (pruning, GCD, greedy, 1D DP, typed arrays)."""
-    return solve_1d(W, costs, profits, prune=True, scale=True, greedy=True, typed=True)
+    return solve_1d(W, costs, profits, prune=True, scale=True, greedy=True, store="typed")
+
+
+def combined_hashmap(W, costs, profits):
+    """Variant 8: same as variant 7, but the DP and choice tables are hashmaps (dicts)."""
+    return solve_1d(W, costs, profits, prune=True, scale=True, greedy=True, store="dict")
 
 
 # ---------------------------------------------------------------------------
@@ -264,4 +291,5 @@ VARIANTS = {
     5: ("Pruning + GCD + 1D DP", prune_gcd_1d),
     6: ("Pure greedy", pure_greedy),
     7: ("All combined", combined),
+    8: ("All combined (hashmap)", combined_hashmap),
 }
