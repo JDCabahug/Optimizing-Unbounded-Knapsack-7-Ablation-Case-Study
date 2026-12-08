@@ -1,15 +1,3 @@
-"""Results viewer for the unbounded knapsack study.   Run:  python app.py [results.csv]
-
-This app is a VIEWER. It never times anything itself:
-  - Charts tab:    draws results.csv (written by bench.py). No algorithm runs here.
-  - Benchmark tab: launches bench.py as a separate process (same child process, RAM cap and
-                   perf_counter as a command-line run), then sits idle until it finishes.
-  - Live tab:      quick runs with a budget slider. One run in this process, so the times are
-                   INDICATIVE only. States and profit do not depend on the machine.
-
-Needs matplotlib:  pip install matplotlib
-"""
-
 import os
 import subprocess
 import sys

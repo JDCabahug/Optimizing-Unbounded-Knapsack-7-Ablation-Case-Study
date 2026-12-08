@@ -1,18 +1,3 @@
-"""Benchmark harness for the 7-variant ablation study.
-
-Each measurement runs in its own child process (runner.py) with the address
-space capped at --cap-mb (default 500 MB, RLIMIT_AS) and a wall-clock timeout,
-so an out-of-memory failure shows up as a result ("OOM") instead of a crash.
-Time and memory are measured in separate runs because tracemalloc slows code down.
-
-Examples:
-    python bench.py --items 30 --budgets 2000 5000 100000 --repeats 3
-    python bench.py --data items.csv --items 10 30 100 --budgets 2000 10000 100000 1000000
-    python bench.py --variants 2 7 --items 30 --budgets 1000000 --timeout 600
-
-Writes results.csv (one row per variant, item count and budget) and prints a table.
-"""
-
 import argparse
 import csv
 import json

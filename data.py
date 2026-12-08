@@ -1,15 +1,3 @@
-"""Item data for the experiments.
-
-Real runs should use your own Davao City price list in a CSV file with this
-header (whole pesos):
-
-    name,wholesale_cost,tingi_profit
-
-`load_csv` returns (names, costs, profits). `synthetic` generates a seeded
-stand-in instance so the code can be tested before the real data is ready.
-Synthetic numbers are NOT Davao prices and must not be reported as such.
-"""
-
 import csv
 import random
 

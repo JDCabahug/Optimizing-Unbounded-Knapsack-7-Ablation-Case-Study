@@ -1,6 +1,3 @@
-"""Build items.csv (150 sari-sari SKUs) from the DTI BNPC SRP bulletin effective 11 May 2026.
-Only Mindanao-applicable, non-supermarket-only SKUs. cost = round(SRP); profit = round(cost * MARKUP[category]).
-MARKUP values are ASSUMPTIONS: replace them with what you observe in Davao sari-sari stores."""
 import csv, random
 from math import gcd
 from functools import reduce

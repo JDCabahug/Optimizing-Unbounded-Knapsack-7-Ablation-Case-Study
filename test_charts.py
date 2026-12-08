@@ -1,5 +1,3 @@
-"""Checks for charts.py. Run with:  python test_charts.py   (needs matplotlib; skipped without it)"""
-
 import os
 import tempfile
 import unittest

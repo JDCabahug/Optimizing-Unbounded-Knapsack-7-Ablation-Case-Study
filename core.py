@@ -1,21 +1,3 @@
-"""Unbounded knapsack variants for the sari-sari restocking case study.
-
-Every variant has the same signature:
-
-    solve(W, costs, profits) -> Result
-
-    W        daily budget in whole pesos
-    costs    wholesale cost of each pack (whole pesos, > 0)
-    profits  tingi profit of each pack (whole pesos, >= 0)
-
-Result.counts[i] is how many packs of ORIGINAL item i to buy, so the shopping
-list can always be checked: sum(counts[i] * costs[i]) <= W and
-sum(counts[i] * profits[i]) == Result.profit.
-
-Result.states is the number of DP cells the variant computed (0 if it does
-not use DP), so variants can be compared on work done, not only on time.
-"""
-
 from array import array
 from dataclasses import dataclass
 from functools import reduce

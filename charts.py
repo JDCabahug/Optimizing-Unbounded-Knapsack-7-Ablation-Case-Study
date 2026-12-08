@@ -1,12 +1,3 @@
-"""Charts and tables built from results.csv. Viewer code only.
-
-Nothing here runs an algorithm or touches the timing code: it reads the CSV that
-bench.py wrote and draws it. Needs matplotlib (pip install matplotlib).
-
-    python charts.py results.csv            # writes report.html next to results.csv
-    python charts.py results.csv out.html
-"""
-
 import base64
 import csv
 import html

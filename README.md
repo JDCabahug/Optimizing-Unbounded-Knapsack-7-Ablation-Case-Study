@@ -17,7 +17,6 @@ Python 3.8+. The benchmark uses only the standard library. The results viewer al
 | `items.csv` | The 150 items used in the study: `name,wholesale_cost,tingi_profit` in whole pesos |
 | `items_sources.csv` | Where each item's numbers came from: category, DTI price, assumed markup |
 | `build_items.py` | Script that built `items.csv` from the DTI price list |
-| `items_template.csv` | Empty format example for a different price list |
 | `results.csv` | Output of `bench.py` |
 | `charts.py` | Draws the charts and tables from a results file and exports a one-file HTML report |
 | `app.py` | Results viewer window: Charts, Run benchmark, Live (indicative) |

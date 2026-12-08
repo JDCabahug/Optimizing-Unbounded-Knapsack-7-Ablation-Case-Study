@@ -1,14 +1,3 @@
-"""Child process used by bench.py. Runs ONE variant on ONE instance and prints one JSON line.
-
-Kept separate so that bench.py can cap this process's memory (RLIMIT_AS) and kill
-it on a timeout without affecting the rest of the benchmark.
-
-    python runner.py '{"variant": 2, "n": 30, "W": 5000, "mode": "time", "data": null, "seed": 0}'
-
-mode "time": wall time with time.perf_counter(), no tracemalloc (it slows code down).
-mode "mem" : peak Python memory with tracemalloc, in KB. Instance data is built before tracing.
-"""
-
 import json
 import sys
 import time

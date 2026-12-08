@@ -1,10 +1,3 @@
-"""Correctness tests. Run with:  python tests.py
-
-Checks that every exact variant returns the same optimal profit as brute force
-(tiny budgets) and as the 2D DP baseline (larger budgets), that every shopping
-list is valid, and that pure greedy can be strictly worse (slide 4 example).
-"""
-
 import random
 import unittest
 
