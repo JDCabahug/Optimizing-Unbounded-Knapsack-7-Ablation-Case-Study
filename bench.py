@@ -17,6 +17,7 @@ import argparse
 import csv
 import json
 import os
+import platform
 import statistics
 import subprocess
 import sys
@@ -143,6 +144,31 @@ def measure(variant, n, W, args):
             "states": first["states"], "profit": first["profit"]}
 
 
+def machine_info():
+    """CPU, core count, Python and OS, written into every row of results.csv so results
+    from different computers can be told apart. Reads names only, no effect on timing."""
+    cpu = ""
+    try:
+        if sys.platform.startswith("win"):
+            import winreg
+            key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0")
+            cpu = winreg.QueryValueEx(key, "ProcessorNameString")[0]
+        elif sys.platform == "darwin":
+            cpu = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"],
+                                 capture_output=True, text=True).stdout.strip()
+        else:
+            with open("/proc/cpuinfo", encoding="utf-8") as f:
+                cpu = next((line.split(":", 1)[1].strip() for line in f if line.startswith("model name")), "")
+    except Exception:
+        pass
+    return {
+        "cpu": " ".join((cpu or platform.processor() or "unknown").split()),
+        "cores": os.cpu_count() or "",
+        "python": platform.python_version(),
+        "os": f"{platform.system()} {platform.release()}",
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--items", type=int, nargs="+", default=[30], help="item counts n")
@@ -161,29 +187,35 @@ def main():
     if args.data is None:
         print("NOTE: using SYNTHETIC items, not real Davao prices. Pass --data items.csv for the real study.\n")
 
+    info = machine_info()
+    info.update(cap_mb=args.cap_mb, repeats=args.repeats,
+                data=os.path.basename(args.data) if args.data else "synthetic")
+    print(f"Machine: {info['cpu']} | {info['cores']} cores | Python {info['python']} | {info['os']}\n")
+
     rows = []
     for n in args.items:
         for W in args.budgets:
             batch = []
             for v in args.variants:
                 r = measure(v, n, W, args)
-                batch.append({"variant": v, "name": core.VARIANTS[v][0], "n": n, "W": W, **r})
+                batch.append({"variant": v, "name": core.VARIANTS[v][0], "n": n, "W": W, **r, **info})
             ref = next((b["profit"] for b in batch if b["variant"] in (2, 3) and b["status"] == "OK"), None)
             for b in batch:
                 b["profit_match"] = "" if ref is None or b["status"] != "OK" else b["profit"] == ref
             rows.extend(batch)
 
-    fields = ["variant", "name", "n", "W", "status", "time_ms", "peak_kb", "states", "profit", "profit_match"]
+    fields = ["variant", "name", "n", "W", "status", "time_ms", "peak_kb", "states", "profit", "profit_match",
+              "cpu", "cores", "python", "os", "cap_mb", "repeats", "data"]
     with open(os.path.join(HERE, args.out), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
 
-    print(f"{'#':>2} {'variant':<24}{'n':>4}{'W':>10}  {'status':<8}{'time ms':>10}{'peak KB':>11}{'states':>13}{'profit':>11}  match")
+    print(f"{'#':>2} {'variant':<24}{'n':>4}{'W':>10}  {'status':<8}{'time ms':>12}{'peak KB':>11}{'states':>13}{'profit':>11}  match")
     for r in rows:
         ok = r["status"] == "OK"
         print(f"{r['variant']:>2} {r['name']:<24}{r['n']:>4}{r['W']:>10}  {r['status']:<8}"
-              f"{(format(r['time_ms'], '.1f') if ok else '-'):>10}"
+              f"{(format(r['time_ms'], '.3f') if ok else '-'):>12}"
               f"{(format(r['peak_kb'], '.0f') if ok else '-'):>11}"
               f"{(r['states'] if ok else '-'):>13}{(r['profit'] if ok else '-'):>11}  {r['profit_match']}")
     print(f"\nSaved {args.out}. Profit matching compares each variant with the 2D DP (or 1D DP if 2D failed).")
